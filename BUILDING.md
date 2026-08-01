@@ -172,6 +172,93 @@ On Raspberry Pi OS all user configuration is stored at:
 
 This directory is created automatically on first run. It is separate from the app itself, so deleting or rebuilding the app will not wipe your settings.
 
+## Raspberry Pi OS (32bit)
+Built on a Raspberry Pi Zero W
+
+### Prerequisites (one-time)
+
+The normal 64 bit cmake with c++ fails during checks for stdatomic, so I'm using the same clang cmake approach as used [here](https://github.com/realsenseai/librealsense/issues/9962#issuecomment-998392844).
+
+Built on a Raspberry Pi Zero Q with RPi OS Trixie (Debian 13) 32 bit. You could probably run this on a different Pi, but you want to be sure you're on 32 bit.
+
+```bash
+export CC=/usr/bin/clang
+export CXX=/usr/bin/clang++
+sudo apt-get update
+sudo apt-get install -y \
+  build-essential cmake \
+  qt6-base-dev qt6-declarative-dev \
+  qml6-module-qtquick qml6-module-qtquick-controls \
+  qml6-module-qtquick-window \
+  libqt6svg6 qt6-svg-dev qt6-svg-plugins qt6-wayland \
+  libdrm-dev libxkbcommon-dev libssl-dev \
+  libsdl2-dev \
+  mpv
+```
+
+`mpv` is the playback engine — 240-MP launches it as a subprocess. No libmpv build dependency is required.
+
+For the NFC Reader module, also install `libpcsclite-dev` — NFC support is detected automatically at configure time:
+
+```bash
+sudo apt-get install -y libpcsclite-dev
+```
+
+For the YouTube module, additionally install `yt-dlp` — mpv's ytdl hook uses it to resolve YouTube URLs at playback time and it needs to be up to date.  The version bundled with mpv by default on the Raspberry Pi is out of date so you'll need to use wget to get the latest directly from yt-dlp's github.
+
+```bash
+sudo wget https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -O /usr/local/bin/yt-dlp && sudo chmod a+rx /usr/local/bin/yt-dlp
+```
+
+### Get the source
+
+```bash
+git clone https://github.com/anthonycaccese/240-mp.git
+cd 240-mp
+```
+
+### Build
+
+To make it build you run both of these:
+
+```bash
+cmake -B build
+cmake --build build
+```
+
+No `CMAKE_PREFIX_PATH` needed — Qt 6 from apt is found automatically.
+
+### Run
+
+TODO: Currently once we make the thing, it now just says illegal instruction.
+
+**With a desktop** (RPi OS Full with a display server):
+
+```bash
+APP_ROOT=$(pwd) ./build/240mp
+```
+
+**Without a Desktop** (RPi OS Lite with no display server):
+
+```bash
+APP_ROOT=$(pwd) QT_QPA_PLATFORM=eglfs ./build/240mp
+```
+
+`eglfs` uses the KMS/DRM framebuffer directly without X11 or Wayland.
+
+### Configuration
+
+On Raspberry Pi OS all user configuration is stored at:
+
+```
+~/.local/share/240-MP/
+  config.json      ← app and module settings
+  plex_auth.json   ← plex auth
+  input.cfg        ← optional gamepad mapping overrides (see Gamepad input below)
+```
+
+This directory is created automatically on first run. It is separate from the app itself, so deleting or rebuilding the app will not wipe your settings.
+
 ## Linux x86_64 (AppImage)
 
 For Intel/AMD desktops and the **Steam Deck**, 240-MP ships as a self-contained **AppImage** — a single executable that bundles Qt, SDL2 and mpv, so it runs on immutable distros like SteamOS with no package-install step. (This differs from the Raspberry Pi arm64 build, which is a `.tar.gz` that relies on `apt` via `install.sh`.)

@@ -182,8 +182,6 @@ The normal 64 bit cmake with c++ fails during checks for stdatomic, so I'm using
 Built on a Raspberry Pi Zero Q with RPi OS Trixie (Debian 13) 32 bit. You could probably run this on a different Pi, but you want to be sure you're on 32 bit.
 
 ```bash
-export CC=/usr/bin/clang
-export CXX=/usr/bin/clang++
 sudo apt-get update
 sudo apt-get install -y \
   build-essential cmake \
@@ -193,7 +191,8 @@ sudo apt-get install -y \
   libqt6svg6 qt6-svg-dev qt6-svg-plugins qt6-wayland \
   libdrm-dev libxkbcommon-dev libssl-dev \
   libsdl2-dev \
-  mpv
+  mpv \
+  clang llvm
 ```
 
 `mpv` is the playback engine — 240-MP launches it as a subprocess. No libmpv build dependency is required.
@@ -222,6 +221,8 @@ cd 240-mp
 To make it build you run both of these:
 
 ```bash
+export CC=/usr/bin/clang
+export CXX=/usr/bin/clang++
 cmake -B build
 cmake --build build
 ```
